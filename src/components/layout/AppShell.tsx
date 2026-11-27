@@ -23,8 +23,8 @@ export const NAV = [
   { to: "/cypher-rooms", label: "Cypher Rooms", short: "Rooms", icon: CypherIcon, tab: true },
   { to: "/open-mics", label: "Open Mics", short: "Mics", icon: StageMicIcon, tab: false },
   { to: "/beat-market", label: "Beat Market", short: "Beats", icon: PadsIcon, tab: true },
-  { to: "/learn", label: "Learn", short: "Learn", icon: RhymeBookIcon, tab: true },
   { to: "/discover", label: "Discover", short: "Discover", icon: VinylIcon, tab: false },
+  { to: "/learn", label: "Learn", short: "Learn", icon: RhymeBookIcon, tab: true },
 ] as const;
 
 const TITLES: Record<string, string> = {
