@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, ChevronRight, Handshake, Mic2, Plus, ShoppingBag, Users } from "lucide-react";
+import { ArrowRight, ChevronRight, Plus } from "lucide-react";
+import { CollabIcon, PadsIcon, RhymeBookIcon, SprayCanIcon, StageMicIcon } from "@/components/cc/icons";
 import { SectionHeader } from "@/components/cc/primitives";
+import { MarkerNote } from "@/components/cc/flavor";
 import { RoomCard } from "@/components/cc/cards";
 import { ArtistCard } from "@/components/cc/artist-card";
 import { useRooms } from "@/data/roomStore";
@@ -33,9 +35,9 @@ export function HomePage() {
   const micsWithSlots = OPEN_MICS.filter((m) => m.slotsLeft > 0).length;
 
   const also = [
-    { to: "/open-mics", icon: Mic2, text: `${micsWithSlots} open mics have slots this week` },
-    { to: "/beat-market", icon: ShoppingBag, text: `${beats.filter((b) => !b.mine).length} beats open to license or trade` },
-    { to: "/communities", icon: Users, text: `${FEED.length} new posts in your communities` },
+    { to: "/open-mics", icon: StageMicIcon, text: `${micsWithSlots} open mics have slots this week` },
+    { to: "/beat-market", icon: PadsIcon, text: `${beats.filter((b) => !b.mine).length} beats open to license or trade` },
+    { to: "/communities", icon: SprayCanIcon, text: `${FEED.length} new posts in your communities` },
   ];
 
   return (
@@ -50,15 +52,15 @@ export function HomePage() {
 
       <section aria-label="Quick actions" className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-10">
         {[
-          { to: "/collab", icon: Handshake, label: "Find collaborators" },
+          { to: "/collab", icon: CollabIcon, label: "Find collaborators" },
           { to: "/cypher-rooms?host=1", icon: Plus, label: "Host a room" },
-          { to: "/open-mics", icon: Mic2, label: "Book a stage" },
-          { to: "/learn", icon: BookOpen, label: "Learn the business" },
+          { to: "/open-mics", icon: StageMicIcon, label: "Book a stage" },
+          { to: "/learn", icon: RhymeBookIcon, label: "Learn the business" },
         ].map((a) => (
           <Link
             key={a.label}
             to={a.to}
-            className="h-14 rounded-card bg-raised border border-line px-4 flex items-center gap-3 hover:border-line-strong transition-colors"
+            className="halftone h-14 rounded-card bg-raised border border-line px-4 flex items-center gap-3 hover:border-line-strong transition-colors"
           >
             <a.icon size={20} className="shrink-0" aria-hidden />
             <span className="text-caption md:text-body font-medium leading-tight">{a.label}</span>
@@ -68,6 +70,7 @@ export function HomePage() {
 
       <section aria-labelledby="match-h" className="mb-10">
         <SectionHeader id="match-h" title="Your best matches" to="/collab" linkLabel="See more" />
+        <MarkerNote className="-mt-2 mb-3 ml-1">they need a {ROLE_LABEL[me.role].toLowerCase()} ↓</MarkerNote>
         <div className="grid gap-3 md:grid-cols-2">
           {matches.map((a) => (
             <ArtistCard key={a.id} artist={a} match={matchLabelFor(a, me)} />
@@ -93,7 +96,7 @@ export function HomePage() {
             to={`/learn/${nextGuide.slug}`}
             className="flex items-center gap-4 rounded-card bg-haze text-ink p-card hover:bg-whiteout transition-colors"
           >
-            <BookOpen size={22} className="text-live-deep shrink-0" aria-hidden />
+            <RhymeBookIcon size={22} className="text-live-deep shrink-0" aria-hidden />
             <div className="flex-1 min-w-0">
               <p className="text-caption text-[#4a4a4a]">
                 {TOPIC_LABEL[nextGuide.topic]} · {nextGuide.minutes} min read

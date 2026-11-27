@@ -112,15 +112,14 @@ export function Avatar({
 }
 
 /* ---------- Status badges ---------- */
+/* "Live" is a strip of red gaffer tape with a blinking lamp, the same
+   everywhere it appears so it reads at a glance. Background classes
+   passed in by older callers are ignored: the tape is always red. */
 export function LiveBadge({ className, label = "Live" }: { className?: string; label?: string }) {
+  const rest = (className ?? "").split(/\s+/).filter((c) => c && !c.startsWith("bg-")).join(" ");
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-2 h-6 px-2 rounded-md bg-void/70 text-whiteout text-caption font-medium",
-        className,
-      )}
-    >
-      <span className="live-dot" aria-hidden />
+    <span className={cn("tape tape-live", rest)}>
+      <span className="live-dot !bg-void" aria-hidden />
       {label}
     </span>
   );

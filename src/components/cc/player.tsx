@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Pause, Play, X } from "lucide-react";
+import { Eq } from "@/components/cc/flavor";
 
 /* One global player that survives navigation, so leaving a page never
    silently kills playback (Nielsen #3) and the user always sees what is
@@ -81,13 +82,20 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           className="fixed z-[60] inset-x-2 bottom-[calc(var(--tabbar-h)+var(--safe-bottom)+8px)] lg:inset-x-auto lg:right-6 lg:bottom-6 lg:w-[380px] rounded-lg bg-raised-2 border border-line shadow-2xl overflow-hidden"
         >
           <div className="flex items-center gap-3 p-2 pr-1">
-            {track.cover ? (
-              <img src={track.cover} alt="" className="w-10 h-10 rounded-md object-cover" />
-            ) : (
-              <div className="w-10 h-10 rounded-md bg-ink" aria-hidden />
-            )}
+            {/* the cover is the label on a spinning record */}
+            <div className="vinyl w-11 h-11 shrink-0 grid place-items-center motion-reduce:animate-none" data-playing={playing} aria-hidden>
+              {track.cover ? (
+                <img src={track.cover} alt="" className="w-[18px] h-[18px] rounded-pill object-cover" />
+              ) : (
+                <span className="w-[18px] h-[18px] rounded-pill bg-live" />
+              )}
+              <span className="absolute w-1 h-1 rounded-pill bg-void" />
+            </div>
             <div className="min-w-0 flex-1">
-              <p className="text-caption font-medium text-fg truncate">{track.title}</p>
+              <p className="text-caption font-medium text-fg truncate flex items-center gap-2">
+                {playing && <Eq className="text-live shrink-0" />}
+                <span className="truncate">{track.title}</span>
+              </p>
               <p className="text-caption text-fg-2 truncate">{track.subtitle}</p>
             </div>
             <button

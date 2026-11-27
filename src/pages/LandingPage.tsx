@@ -1,19 +1,11 @@
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Check,
-  Minus,
-  Users,
-  Mic2,
-  BookOpen,
-  ShoppingBag,
-  Radar,
-  Radio,
-} from "lucide-react";
+import { ArrowRight, Check, Minus } from "lucide-react";
+import { CypherIcon, PadsIcon, RhymeBookIcon, SprayCanIcon, StageMicIcon } from "@/components/cc/icons";
 import { Button, LiveBadge, Avatar } from "@/components/cc/primitives";
 import { Logo } from "@/components/layout/AppShell";
 import { ROOMS } from "@/data/rooms";
 import { AmbientVideo } from "@/components/cc/ambient-video";
+import { Tape } from "@/components/cc/flavor";
 import { avatar, cover, IMG } from "@/data/images";
 
 /*
@@ -41,27 +33,27 @@ const ROLES = [
 
 const PILLARS = [
   {
-    icon: Users,
+    icon: SprayCanIcon,
     title: "Find your collaborators",
     body: "Search by role, genre, city and what they're looking for. A producer who needs a hook singer, a rapper who needs a beat: the match is the point.",
   },
   {
-    icon: Mic2,
+    icon: StageMicIcon,
     title: "Find the right stage",
     body: "Live Cypher Rooms every night, and open mics with real slots you can book. Start small, get heard, move up.",
   },
   {
-    icon: BookOpen,
+    icon: RhymeBookIcon,
     title: "Learn the industry",
     body: "Plain-language guides on royalties, publishing, contracts and distribution, plus sessions with people who've done it.",
   },
   {
-    icon: ShoppingBag,
+    icon: PadsIcon,
     title: "Trade beats and skills",
     body: "License beats, or trade instead of paying: a verse for a beat, a mix for a feature, a fair royalty split.",
   },
   {
-    icon: Radar,
+    icon: SprayCanIcon,
     title: "Know your scene",
     body: "Who's dropping, who's performing, which rooms are live. Your city's underground in one feed, not scattered across ten apps.",
   },
@@ -165,7 +157,7 @@ export function LandingPage() {
           <div className="absolute inset-0 bg-gradient-to-b from-void/30 via-void/55 to-void pointer-events-none" aria-hidden />
 
           <div className="relative page-container pt-16 md:pt-24 pb-16 md:pb-24">
-            <p className="eyebrow !text-whiteout/80 mb-6">For underground artists</p>
+            <Tape className="mb-8">For underground artists</Tape>
 
             <h1
               className="display-compressed text-fg"
@@ -445,7 +437,7 @@ export function LandingPage() {
         <section className="page-container pb-20">
           <div className="rounded-card bg-live text-void p-8 md:p-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div>
-              <Radio size={28} aria-hidden />
+              <CypherIcon size={28} aria-hidden />
               <h2 className="text-heading display-compressed mt-4">Your scene is already here.</h2>
               <p className="text-body mt-2">Free to join. Your next collaborator might be online right now.</p>
             </div>

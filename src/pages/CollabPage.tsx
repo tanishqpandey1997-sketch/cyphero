@@ -2,6 +2,7 @@ import * as React from "react";
 import { Check, SlidersHorizontal } from "lucide-react";
 import { PageHeader, Chip, ChipRow, SearchField, EmptyState, Button, SectionHeader } from "@/components/cc/primitives";
 import { ArtistCard } from "@/components/cc/artist-card";
+import { MarkerNote } from "@/components/cc/flavor";
 import { EditProfileModal } from "@/components/cc/edit-profile";
 import {
   ARTISTS,
@@ -156,6 +157,7 @@ export function CollabPage() {
           {best.length > 0 && (
             <section aria-labelledby="best-h" className="mb-10">
               <SectionHeader id="best-h" title="Best matches" description="They need someone like you, and you need them." />
+              <MarkerNote className="-mt-2 mb-3 ml-1">start here ↓</MarkerNote>
               <Grid artists={best} label={(a) => matchLabelFor(a, me)} />
             </section>
           )}

@@ -11,6 +11,7 @@ import {
   type Artist,
 } from "@/data/artists";
 import { cn } from "@/lib/utils";
+import { haptic } from "@/lib/haptics";
 
 const INTENTS = [
   { id: "feature", label: "Feature on a track" },
@@ -96,6 +97,7 @@ function ConnectModal({
       return;
     }
     sendRequest(artist.id);
+    haptic.success();
     onOpenChange(false);
     toast({
       message: `Request sent to ${artist.name}`,

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
-import { Pencil, Radio, Share2 } from "lucide-react";
+import { Pencil, Share2 } from "lucide-react";
+import { CypherIcon } from "@/components/cc/icons";
 import { Button, Chip, ChipRow, EmptyState, Tag } from "@/components/cc/primitives";
 import { useToast } from "@/components/cc/toast";
 import { avatar, IMG } from "@/data/images";
@@ -89,7 +90,7 @@ export function ProfilePage() {
             action={
               <Button asChild>
                 <Link to="/cypher-rooms">
-                  <Radio size={18} aria-hidden /> Find a live room
+                  <CypherIcon size={18} aria-hidden /> Find a live room
                 </Link>
               </Button>
             }

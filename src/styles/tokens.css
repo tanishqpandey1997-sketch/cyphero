@@ -20,6 +20,8 @@
   --font-control-compressed: 'Control Compressed', 'Archivo', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-control-cursive: 'Control Cursive', 'Archivo', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-control-tnt: 'Control TNT', 'Archivo', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Handwritten marker, decorative notes only (Google Fonts, Apache 2.0) */
+  --font-marker: 'Permanent Marker', 'Archivo', cursive;
 
   /* Typography — Scale */
   --text-caption: 13px;

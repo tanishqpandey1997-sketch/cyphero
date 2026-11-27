@@ -1,9 +1,12 @@
 import * as React from "react";
 import { NavLink, Outlet, useLocation, useNavigate, Link } from "react-router-dom";
-import { Bot, BookOpen, Compass, Handshake, Home, Mic2, Radio, ShoppingBag, Users, LogOut, HelpCircle, ChevronRight } from "lucide-react";
+import { Bot, LogOut, HelpCircle, ChevronRight } from "lucide-react";
+import { CollabIcon, CypherIcon, HomeIcon, PadsIcon, RhymeBookIcon, SprayCanIcon, StageMicIcon, VinylIcon } from "@/components/cc/icons";
 import { cn } from "@/lib/utils";
 import { toggleCypherBot } from "@/components/ui/cypher-bot-drawer";
 import { ME_AVATAR } from "@/data/images";
+import { MarkerStroke } from "@/components/cc/flavor";
+import { haptic } from "@/lib/haptics";
 
 /*
  * Information architecture, built around what artists come to do:
@@ -15,13 +18,13 @@ import { ME_AVATAR } from "@/data/images";
  * - The current location is always highlighted and named in the phone top bar.
  */
 export const NAV = [
-  { to: "/home", label: "Home", short: "Home", icon: Home, tab: true },
-  { to: "/collab", label: "Collaborate", short: "Collab", icon: Handshake, tab: true },
-  { to: "/cypher-rooms", label: "Cypher Rooms", short: "Rooms", icon: Radio, tab: true },
-  { to: "/open-mics", label: "Open Mics", short: "Mics", icon: Mic2, tab: false },
-  { to: "/beat-market", label: "Beat Market", short: "Beats", icon: ShoppingBag, tab: true },
-  { to: "/learn", label: "Learn", short: "Learn", icon: BookOpen, tab: true },
-  { to: "/discover", label: "Discover", short: "Discover", icon: Compass, tab: false },
+  { to: "/home", label: "Home", short: "Home", icon: HomeIcon, tab: true },
+  { to: "/collab", label: "Collaborate", short: "Collab", icon: CollabIcon, tab: true },
+  { to: "/cypher-rooms", label: "Cypher Rooms", short: "Rooms", icon: CypherIcon, tab: true },
+  { to: "/open-mics", label: "Open Mics", short: "Mics", icon: StageMicIcon, tab: false },
+  { to: "/beat-market", label: "Beat Market", short: "Beats", icon: PadsIcon, tab: true },
+  { to: "/learn", label: "Learn", short: "Learn", icon: RhymeBookIcon, tab: true },
+  { to: "/discover", label: "Discover", short: "Discover", icon: VinylIcon, tab: false },
 ] as const;
 
 const TITLES: Record<string, string> = {
@@ -107,9 +110,9 @@ function AccountMenu() {
             <ChevronRight size={16} className="text-fg-3" />
           </button>
           <div className="my-1 h-px bg-line" />
-          <MenuItem icon={Mic2} label="Open Mics" onClick={() => go("/open-mics")} />
-          <MenuItem icon={Compass} label="Discover" onClick={() => go("/discover")} />
-          <MenuItem icon={Users} label="Communities" onClick={() => go("/communities")} />
+          <MenuItem icon={StageMicIcon} label="Open Mics" onClick={() => go("/open-mics")} />
+          <MenuItem icon={VinylIcon} label="Discover" onClick={() => go("/discover")} />
+          <MenuItem icon={SprayCanIcon} label="Communities" onClick={() => go("/communities")} />
           <MenuItem icon={Bot} label="CypherBot" onClick={() => go("/cypherbot")} />
           <MenuItem icon={HelpCircle} label="About CypherConnect" onClick={() => go("/about")} />
           <div className="my-1 h-px bg-line" />
@@ -120,7 +123,7 @@ function AccountMenu() {
   );
 }
 
-function MenuItem({ icon: Icon, label, onClick }: { icon: typeof Home; label: string; onClick: () => void }) {
+function MenuItem({ icon: Icon, label, onClick }: { icon: React.ComponentType<{ size?: number; className?: string }>; label: string; onClick: () => void }) {
   return (
     <button
       role="menuitem"
@@ -203,9 +206,10 @@ function TabBar() {
           <li key={t.to}>
             <NavLink
               to={t.to}
+              onClick={() => haptic.tap()}
               className={({ isActive }) =>
                 cn(
-                  "h-full flex flex-col items-center justify-center gap-1 text-[11px] font-medium leading-none transition-colors",
+                  "relative h-full flex flex-col items-center justify-center gap-1 text-[11px] font-medium leading-none transition-colors",
                   isActive ? "text-fg" : "text-fg-3",
                 )
               }
@@ -218,7 +222,10 @@ function TabBar() {
                       <span className="live-dot absolute -top-0.5 -right-1.5" aria-hidden />
                     )}
                   </span>
-                  {t.short}
+                  <span className="relative">
+                    {t.short}
+                    {isActive && <MarkerStroke />}
+                  </span>
                 </>
               )}
             </NavLink>

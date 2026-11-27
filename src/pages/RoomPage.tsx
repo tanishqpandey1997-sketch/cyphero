@@ -1,10 +1,13 @@
 import * as React from "react";
 import { Link, useParams } from "react-router-dom";
-import { ChevronLeft, Flame, Hand, LogOut, Share2, Users } from "lucide-react";
+import { ChevronLeft, Flame, LogOut, Share2, Users } from "lucide-react";
+import { MicIcon } from "@/components/cc/icons";
 import { Avatar, Button, EmptyState, LiveBadge, Tag } from "@/components/cc/primitives";
 import { PlayButton } from "@/components/cc/cards";
 import { useToast } from "@/components/cc/toast";
 import { usePlayer } from "@/components/cc/player";
+import { Tape, MarkerNote, BarMeter, Eq } from "@/components/cc/flavor";
+import { haptic } from "@/lib/haptics";
 import { ConnectButton } from "@/components/cc/connect";
 import { findArtist } from "@/data/artists";
 import { useRooms, ME } from "@/data/roomStore";
@@ -28,6 +31,14 @@ export function RoomPage() {
   const [passed, setPassed] = React.useState(false);
   const [bar, setBar] = React.useState(room?.currentBar ?? 0);
   const [fire, setFire] = React.useState(0);
+  const [bursts, setBursts] = React.useState<number[]>([]);
+  const react = () => {
+    haptic.tap();
+    setFire((n) => n + 1);
+    const id = Date.now();
+    setBursts((b) => [...b.slice(-4), id]);
+    window.setTimeout(() => setBursts((b) => b.filter((x) => x !== id)), 950);
+  };
 
   const total = room?.barsPerTurn ?? null;
 
@@ -65,6 +76,7 @@ export function RoomPage() {
     total && room.secondsPerTurn ? Math.max(0, Math.round(((total - bar) / total) * room.secondsPerTurn)) : null;
 
   const toggleQueue = () => {
+    haptic.thump();
     if (inQueue) {
       setInQueue(false);
       toast({ message: "You left the queue", action: { label: "Undo", onClick: () => setInQueue(true) } });
@@ -133,7 +145,7 @@ export function RoomPage() {
             Stage
           </h2>
           <div className="p-6 md:p-10 flex flex-col items-center text-center">
-            <p className="eyebrow">On the mic</p>
+            <Tape tone="live">On the mic</Tape>
             <div className="relative mt-6">
               <Avatar src={onMic.avatar} name={onMic.name} size={120} ring />
             </div>
@@ -152,19 +164,12 @@ export function RoomPage() {
                   </span>
                   <span>{secondsLeft}s left</span>
                 </div>
-                <div
-                  role="progressbar"
-                  aria-label="Turn progress"
-                  aria-valuemin={0}
-                  aria-valuemax={total}
-                  aria-valuenow={bar}
-                  className="h-1.5 rounded-pill bg-line overflow-hidden"
-                >
-                  <div className="h-full bg-live transition-[width] duration-500" style={{ width: `${(bar / total) * 100}%` }} />
-                </div>
+                <BarMeter total={total} current={bar} />
               </div>
             ) : (
-              <p className="text-caption text-fg-2 mt-4">Open jam: no clock</p>
+              <p className="text-caption text-fg-2 mt-4 inline-flex items-center gap-2">
+                <Eq className="text-live" /> Open jam: no clock
+              </p>
             )}
           </div>
 
@@ -183,10 +188,13 @@ export function RoomPage() {
               <p className="text-caption text-fg-2 truncate">Prod. {room.beat.producer}</p>
             </div>
             <button
-              onClick={() => setFire((n) => n + 1)}
-              aria-label="React with fire"
-              className="h-tap px-3 inline-flex items-center gap-2 rounded-button border border-line hover:border-line-strong text-body"
+              onClick={react}
+              aria-label={`React with fire, ${fire} so far`}
+              className="relative h-tap px-3 inline-flex items-center gap-2 rounded-button border border-line hover:border-line-strong text-body active:scale-95 transition-transform"
             >
+              {bursts.map((id) => (
+                <Flame key={id} size={22} className="burst text-live motion-reduce:hidden" aria-hidden />
+              ))}
               <Flame size={18} aria-hidden className={cn(fire > 0 && "text-live")} />
               <span className="tabular-nums">{fire}</span>
             </button>
@@ -213,7 +221,8 @@ export function RoomPage() {
                     <span className="w-5 text-caption text-fg-3 tabular-nums">{i + 1}</span>
                     <Avatar src={p.avatar} name={p.name} size={32} />
                     <span className="flex-1 text-caption font-medium truncate">{mine ? "You" : p.name}</span>
-                    {i === 0 && <Tag>Next</Tag>}
+                    {mine && i !== 0 && <MarkerNote className="text-[15px]">that's you</MarkerNote>}
+                    {i === 0 && <Tape className="text-[13px]">{mine ? "You're up next" : "Up next"}</Tape>}
                   </li>
                 );
               })}
@@ -227,6 +236,7 @@ export function RoomPage() {
                 block
                 size="lg"
                 onClick={() => {
+                  haptic.success();
                   setPassed(true);
                   setBar(1);
                   toast({
@@ -235,12 +245,12 @@ export function RoomPage() {
                   });
                 }}
               >
-                <Hand size={18} aria-hidden />
+                <MicIcon size={18} aria-hidden />
                 Pass the mic{room.queue[0] ? ` to ${room.queue[0].name}` : ""}
               </Button>
             ) : (
               <Button block size="lg" variant={inQueue ? "secondary" : "primary"} onClick={toggleQueue}>
-                <Hand size={18} aria-hidden />
+                <MicIcon size={18} aria-hidden />
                 {inQueue ? `Leave queue (you're #${myPosition})` : "Request the mic"}
               </Button>
             )}

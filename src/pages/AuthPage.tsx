@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/cc/primitives";
 import { Logo } from "@/components/layout/AppShell";
+import { Tape } from "@/components/cc/flavor";
 import { ROOMS } from "@/data/rooms";
 
 const GoogleIcon = (props: React.ComponentProps<"svg">) => (
@@ -41,7 +42,8 @@ export function AuthPage() {
         <div className="flex-1 flex items-center">
           <div className="w-full max-w-sm mx-auto">
             <Logo className="w-12 h-12" />
-            <h1 className="text-heading display-compressed mt-8">Join the scene</h1>
+            <Tape tone="live" className="mt-8">For underground artists</Tape>
+            <h1 className="text-heading display-compressed mt-4">Join the scene</h1>
             <p className="text-body text-fg-2 mt-3">
               Find collaborators, book stages and learn the business, all in one place.
             </p>

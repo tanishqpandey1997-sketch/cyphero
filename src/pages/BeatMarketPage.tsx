@@ -2,6 +2,7 @@ import * as React from "react";
 import { Check, Plus, Upload } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { useBeats, listBeat, unlistBeat, relistBeat } from "@/data/beatStore";
+import { haptic } from "@/lib/haptics";
 import {
   PageHeader,
   Button,
@@ -227,6 +228,7 @@ function ListBeatModal({
     setErrors(next);
     if (Object.keys(next).length) return;
 
+    haptic.success();
     const beat = listBeat({
       title: title.trim(),
       genre,

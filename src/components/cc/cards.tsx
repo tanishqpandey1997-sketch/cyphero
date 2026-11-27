@@ -5,6 +5,7 @@ import { usePlayer } from "@/components/cc/player";
 import { FORMAT_LABEL, turnLabel, type CypherRoom } from "@/data/rooms";
 import { formatInr, type Beat } from "@/data/catalog";
 import { cn } from "@/lib/utils";
+import { BarMeter } from "@/components/cc/flavor";
 
 /* Shared cards keep every list in the app looking and behaving the same
    (Nielsen #4: consistency and standards; Jakob's law). */
@@ -42,11 +43,7 @@ export function RoomCard({ room, compact }: { room: CypherRoom; compact?: boolea
         </div>
       </div>
 
-      {total > 0 && (
-        <div className="mt-4 h-1 rounded-pill bg-line overflow-hidden" aria-hidden>
-          <div className="h-full bg-live" style={{ width: `${(room.currentBar / total) * 100}%` }} />
-        </div>
-      )}
+      {total > 0 && <BarMeter total={total} current={room.currentBar} size="sm" className="mt-4" />}
 
     </Link>
   );
