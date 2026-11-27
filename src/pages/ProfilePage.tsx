@@ -1,67 +1,108 @@
-import { SharedHeader } from "@/components/ui/shared-header"
-import { ProfileHero } from "@/components/profile/profile-hero"
-import { ProfileSidebar } from "@/components/profile/profile-sidebar"
-import { ProfileContent } from "@/components/profile/profile-content"
-import { ProfileRightSidebar } from "@/components/profile/profile-right-sidebar"
-import { motion } from "framer-motion"
+import * as React from "react";
+import { Link } from "react-router-dom";
+import { Pencil, Radio, Share2 } from "lucide-react";
+import { Button, Chip, ChipRow, EmptyState, Tag } from "@/components/cc/primitives";
+import { useToast } from "@/components/cc/toast";
+
+const TABS = [
+  { id: "rooms", label: "Room history" },
+  { id: "music", label: "Music" },
+  { id: "beats", label: "Saved beats" },
+] as const;
 
 export function ProfilePage() {
-
+  const toast = useToast();
+  const [tab, setTab] = React.useState<(typeof TABS)[number]["id"]>("rooms");
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-white/20 relative">
-      
-      <SharedHeader activeIndex={-1} />
-
-      {/* Main Content Area */}
-      <main className="pt-32 pb-20 w-full max-w-[1400px] mx-auto px-6 space-y-16">
-        {/* Profile Hero (Banner + Name Header) */}
-        <ProfileHero />
-
-        {/* 3-Column Content Layout */}
-        <div className="flex flex-col lg:flex-row gap-12 pt-8">
-           
-           {/* Left Sidebar */}
-           <aside className="w-full lg:w-80 shrink-0 space-y-8">
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.2 }}
-              >
-                <ProfileSidebar />
-              </motion.div>
-           </aside>
-
-           {/* Main Feed/Content Column */}
-           <section className="flex-1 min-w-0">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-              >
-                <ProfileContent />
-              </motion.div>
-           </section>
-
-           {/* Right Recommendations Sidebar */}
-           <aside className="w-full lg:w-80 shrink-0 hidden xl:block">
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.6 }}
-              >
-                <ProfileRightSidebar />
-              </motion.div>
-           </aside>
-
+    <div className="page-container">
+      <section className="pt-6 md:pt-10 pb-8 flex flex-col sm:flex-row sm:items-end gap-6">
+        <img src="/travis-scott.jpg" alt="" className="w-28 h-28 md:w-36 md:h-36 rounded-pill object-cover" />
+        <div className="flex-1 min-w-0">
+          <h1 className="text-heading md:text-heading-lg display-compressed">Tanishq Pandey</h1>
+          <p className="text-body text-fg-2 mt-1">@tanishq · Rapper, producer · Delhi</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {["Trap", "Sufi soul", "Boom bap"].map((g) => (
+              <Tag key={g}>{g}</Tag>
+            ))}
+          </div>
         </div>
-      </main>
+        <div className="flex gap-2">
+          <Button variant="secondary" onClick={() => toast({ message: "Profile editing is coming soon" })}>
+            <Pencil size={16} aria-hidden /> Edit profile
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Share profile"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(window.location.href);
+                toast({ message: "Profile link copied" });
+              } catch {
+                toast({ message: "Couldn't copy the link" });
+              }
+            }}
+          >
+            <Share2 size={18} />
+          </Button>
+        </div>
+      </section>
 
-      {/* Mobile Right Sidebar (Shown at bottom on smaller screens if needed) */}
-      <div className="xl:hidden px-6 pb-20 max-w-[1400px] mx-auto">
-         <ProfileRightSidebar />
+      <dl className="grid grid-cols-3 rounded-card border border-line divide-x divide-line mb-8">
+        {[
+          ["Followers", "0"],
+          ["Following", "0"],
+          ["Turns taken", "0"],
+        ].map(([k, v]) => (
+          <div key={k} className="p-4 text-center">
+            <dt className="text-caption text-fg-2">{k}</dt>
+            <dd className="text-subheading font-medium mt-1 tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <ChipRow label="Profile sections">
+        {TABS.map((t) => (
+          <Chip key={t.id} selected={tab === t.id} onClick={() => setTab(t.id)}>
+            {t.label}
+          </Chip>
+        ))}
+      </ChipRow>
+
+      <div className="mt-6">
+        {tab === "rooms" && (
+          <EmptyState
+            title="You haven't taken a turn yet"
+            body="Your verses from Cypher Rooms show up here, with the room and beat they were on."
+            action={
+              <Button asChild>
+                <Link to="/cypher-rooms">
+                  <Radio size={18} aria-hidden /> Find a live room
+                </Link>
+              </Button>
+            }
+          />
+        )}
+        {tab === "music" && (
+          <EmptyState
+            title="No releases yet"
+            body="Upload a track and it appears on your profile and in Discover."
+            action={<Button variant="secondary" onClick={() => toast({ message: "Uploads are coming soon" })}>Upload a track</Button>}
+          />
+        )}
+        {tab === "beats" && (
+          <EmptyState
+            title="No saved beats"
+            body="Beats you license or save from the market are kept here."
+            action={
+              <Button asChild variant="secondary">
+                <Link to="/beat-market">Browse beats</Link>
+              </Button>
+            }
+          />
+        )}
       </div>
-
     </div>
   );
 }
