@@ -41,9 +41,9 @@ export function AuthPage() {
         <div className="flex-1 flex items-center">
           <div className="w-full max-w-sm mx-auto">
             <Logo className="w-12 h-12" />
-            <h1 className="text-heading display-compressed mt-8">Step into the cypher</h1>
+            <h1 className="text-heading display-compressed mt-8">Join the scene</h1>
             <p className="text-body text-fg-2 mt-3">
-              Sign in to join rooms, reserve open-mic slots and save beats.
+              Find collaborators, book stages and learn the business, all in one place.
             </p>
 
             <div className="mt-10 space-y-3">
@@ -71,7 +71,7 @@ export function AuthPage() {
                 {pending === "guest" ? "Opening…" : "Look around first"}
               </Button>
               <p className="text-caption text-fg-3 text-center">
-                Guests can listen in rooms. You'll need an account to take the mic.
+                Guests can look around and listen. You'll need an account to connect or perform.
               </p>
             </div>
 
@@ -86,7 +86,7 @@ export function AuthPage() {
 
       {/* Desktop side panel: reminds the user what they are signing in to */}
       <aside className="hidden lg:flex flex-col justify-end bg-haze text-ink p-12">
-        <p className="eyebrow !text-twilight">Live now</p>
+        <p className="eyebrow !text-live-deep">Live now</p>
         <ul className="mt-4 space-y-3 max-w-md">
           {ROOMS.slice(0, 3).map((r) => (
             <li key={r.id} className="rounded-card bg-whiteout border border-[#e5e5e5] p-card flex items-center gap-4">
@@ -100,7 +100,7 @@ export function AuthPage() {
           ))}
         </ul>
         <p className="display-compressed mt-12" style={{ fontSize: "120px", lineHeight: "var(--leading-display)" }}>
-          Pass the mic.
+          Own your scene.
         </p>
       </aside>
     </div>

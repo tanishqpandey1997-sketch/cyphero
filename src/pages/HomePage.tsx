@@ -1,144 +1,126 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Mic2, Plus, ShoppingBag } from "lucide-react";
-import { SectionHeader, Button } from "@/components/cc/primitives";
-import { RoomCard, BeatRow, PlayButton } from "@/components/cc/cards";
+import { ArrowRight, BookOpen, ChevronRight, Handshake, Mic2, Plus, ShoppingBag, Users } from "lucide-react";
+import { SectionHeader } from "@/components/cc/primitives";
+import { RoomCard } from "@/components/cc/cards";
+import { ArtistCard } from "@/components/cc/artist-card";
 import { useRooms } from "@/data/roomStore";
-import { BEATS, OPEN_MICS, FEED, compact } from "@/data/catalog";
+import { useBeats } from "@/data/beatStore";
+import { OPEN_MICS, FEED } from "@/data/catalog";
+import { ARTISTS, ROLE_LABEL, useMeProfile, scoreFor, matchLabelFor } from "@/data/artists";
+import { GUIDES, TOPIC_LABEL, useReadGuides } from "@/data/guides";
 
 /*
- * Home answers "what can I do right now?" in priority order:
- * 1. Live rooms (the USP, and time-sensitive)
- * 2. Three quick actions (Hick's law: few, clear choices)
- * 3. Open mics with open slots, trending beats, community activity
+ * Home answers one question, "what should I do next?", and nothing else.
+ * Cognitive load budget: four sections, at most two cards per idea.
+ * 1. Four quick actions, one per job
+ * 2. Your two best collaborator matches
+ * 3. What's live right now
+ * 4. Your next guide
+ * Everything else is summarised as one-line links (chunking), so the
+ * detail lives on its own tab instead of competing for attention here.
  */
 export function HomePage() {
+  const me = useMeProfile();
   const rooms = useRooms();
+  const beats = useBeats();
+  const read = useReadGuides();
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  const listening = rooms.reduce((n, r) => n + r.listeners, 0);
+
+  const matches = [...ARTISTS].sort((a, b) => scoreFor(b, me) - scoreFor(a, me)).slice(0, 2);
+  const needMe = ARTISTS.filter((a) => a.lookingFor.includes(me.role)).length;
+  const nextGuide = GUIDES.find((g) => !read.has(g.slug));
+  const micsWithSlots = OPEN_MICS.filter((m) => m.slotsLeft > 0).length;
+
+  const also = [
+    { to: "/open-mics", icon: Mic2, text: `${micsWithSlots} open mics have slots this week` },
+    { to: "/beat-market", icon: ShoppingBag, text: `${beats.filter((b) => !b.mine).length} beats open to license or trade` },
+    { to: "/communities", icon: Users, text: `${FEED.length} new posts in your communities` },
+  ];
 
   return (
     <div className="page-container">
-      <header className="pt-6 md:pt-10 pb-8">
+      <header className="pt-6 md:pt-10 pb-6">
         <p className="text-body text-fg-2">{greeting}, Tanishq</p>
-        <h1 className="text-heading md:text-heading-lg display-compressed mt-1">
-          {rooms.length} rooms live
-        </h1>
-        <p className="text-body text-fg-2 mt-2">{listening.toLocaleString("en-IN")} people are listening right now.</p>
+        <h1 className="text-heading md:text-heading-lg display-compressed mt-1">Your scene today</h1>
+        <p className="text-body text-fg-2 mt-2">
+          {needMe} artists need a {ROLE_LABEL[me.role].toLowerCase()}. {rooms.length} rooms are live.
+        </p>
       </header>
 
-      {/* Quick actions */}
-      <section aria-label="Quick actions" className="grid grid-cols-3 gap-2 md:gap-3 mb-12">
+      <section aria-label="Quick actions" className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-10">
         {[
+          { to: "/collab", icon: Handshake, label: "Find collaborators" },
           { to: "/cypher-rooms?host=1", icon: Plus, label: "Host a room" },
-          { to: "/open-mics", icon: Mic2, label: "Book a slot" },
-          { to: "/beat-market", icon: ShoppingBag, label: "Find a beat" },
+          { to: "/open-mics", icon: Mic2, label: "Book a stage" },
+          { to: "/learn", icon: BookOpen, label: "Learn the business" },
         ].map((a) => (
           <Link
             key={a.label}
             to={a.to}
-            className="rounded-card bg-raised border border-line p-4 md:p-card flex flex-col gap-6 hover:border-line-strong transition-colors"
+            className="h-14 rounded-card bg-raised border border-line px-4 flex items-center gap-3 hover:border-line-strong transition-colors"
           >
-            <a.icon size={22} aria-hidden />
-            <span className="text-caption md:text-body font-medium">{a.label}</span>
+            <a.icon size={20} className="shrink-0" aria-hidden />
+            <span className="text-caption md:text-body font-medium leading-tight">{a.label}</span>
           </Link>
         ))}
       </section>
 
-      {/* Live rooms */}
-      <section aria-labelledby="live-h" className="mb-12">
-        <SectionHeader id="live-h" title="Live in Cypher Rooms" to="/cypher-rooms" />
-        <div className="-mx-4 px-4 md:mx-0 md:px-0 flex gap-3 overflow-x-auto no-scrollbar snap-x md:grid md:grid-cols-2 lg:grid-cols-3 md:overflow-visible">
+      <section aria-labelledby="match-h" className="mb-10">
+        <SectionHeader id="match-h" title="Your best matches" to="/collab" linkLabel="See more" />
+        <div className="grid gap-3 md:grid-cols-2">
+          {matches.map((a) => (
+            <ArtistCard key={a.id} artist={a} match={matchLabelFor(a, me)} />
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="live-h" className="mb-10">
+        <SectionHeader id="live-h" title="Live now" to="/cypher-rooms" linkLabel="All rooms" />
+        <div className="-mx-4 px-4 md:mx-0 md:px-0 flex gap-3 overflow-x-auto no-scrollbar snap-x md:grid md:grid-cols-3 md:overflow-visible">
           {rooms.slice(0, 3).map((r) => (
-            <div key={r.id} className="snap-start md:w-auto">
+            <div key={r.id} className="snap-start">
               <RoomCard room={r} compact />
             </div>
           ))}
         </div>
       </section>
 
-      <div className="grid gap-12 lg:grid-cols-[3fr_2fr]">
-        {/* Beats */}
-        <section aria-labelledby="beats-h">
-          <SectionHeader id="beats-h" title="Trending beats" to="/beat-market" />
-          <div className="-mx-3">
-            {BEATS.slice(0, 4).map((b) => (
-              <BeatRow key={b.id} beat={b} />
-            ))}
-          </div>
-        </section>
-
-        {/* Open mics */}
-        <section aria-labelledby="mics-h">
-          <SectionHeader id="mics-h" title="Open mics with slots" to="/open-mics" />
-          <ul className="space-y-2">
-            {OPEN_MICS.filter((m) => m.slotsLeft > 0).map((m) => (
-              <li key={m.id}>
-                <Link
-                  to="/open-mics"
-                  className="flex items-center gap-4 p-3 rounded-card border border-line hover:border-line-strong transition-colors"
-                >
-                  <img src={m.cover} alt="" className="w-12 h-12 rounded-image object-cover" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-body font-medium truncate">{m.title}</p>
-                    <p className="text-caption text-fg-2">
-                      {m.status === "live" ? "Live now" : m.when} · {m.slotsLeft} slots left
-                    </p>
-                  </div>
-                  <ArrowRight size={18} className="text-fg-3" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-
-      {/* Communities */}
-      <section aria-labelledby="feed-h" className="mt-12">
-        <SectionHeader id="feed-h" title="From your communities" to="/communities" />
-        <div className="grid gap-3 md:grid-cols-3">
-          {FEED.map((p) => (
-            <article key={p.id} className="rounded-card bg-raised border border-line p-card flex flex-col">
-              <div className="flex items-center gap-3">
-                <img src={p.avatar} alt="" className="w-9 h-9 rounded-pill object-cover" />
-                <div className="min-w-0">
-                  <p className="text-caption font-medium truncate">{p.author}</p>
-                  <p className="text-caption text-fg-3">
-                    {p.community} · {p.time}
-                  </p>
-                </div>
-              </div>
-              <p className="text-body text-fg-2 mt-3 flex-1">{p.body}</p>
-              {p.track && (
-                <div className="mt-4 flex items-center gap-3 p-2 rounded-lg bg-raised-2">
-                  <PlayButton
-                    id={p.id}
-                    title={p.track.title}
-                    subtitle={p.track.artist}
-                    cover={p.track.cover}
-                    src={p.track.audioSrc}
-                    size={36}
-                  />
-                  <span className="text-caption truncate">{p.track.title}</span>
-                </div>
-              )}
-              <p className="text-caption text-fg-3 mt-4">
-                {compact(p.likes)} likes · {p.comments} replies
+      {nextGuide && (
+        <section aria-labelledby="learn-h" className="mb-10">
+          <SectionHeader id="learn-h" title="Keep learning" to="/learn" linkLabel="All guides" />
+          <Link
+            to={`/learn/${nextGuide.slug}`}
+            className="flex items-center gap-4 rounded-card bg-haze text-ink p-card hover:bg-whiteout transition-colors"
+          >
+            <BookOpen size={22} className="text-live-deep shrink-0" aria-hidden />
+            <div className="flex-1 min-w-0">
+              <p className="text-caption text-[#4a4a4a]">
+                {TOPIC_LABEL[nextGuide.topic]} · {nextGuide.minutes} min read
               </p>
-            </article>
-          ))}
-        </div>
-      </section>
+              <p className="text-body font-medium">{nextGuide.title}</p>
+            </div>
+            <ArrowRight size={18} aria-hidden />
+          </Link>
+        </section>
+      )}
 
-      <div className="mt-12 rounded-card border border-line p-card md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <p className="text-subheading font-medium">Not sure where to start?</p>
-          <p className="text-body text-fg-2 mt-1">Listen in on a room first. Nobody can hear you until you request the mic.</p>
-        </div>
-        <Button asChild variant="secondary">
-          <Link to={`/cypher-rooms/${rooms[0]?.id ?? ""}`}>Listen in</Link>
-        </Button>
-      </div>
+      <section aria-labelledby="also-h">
+        <h2 id="also-h" className="text-subheading font-medium mb-2">
+          Also happening
+        </h2>
+        <ul className="divide-y divide-line border-y border-line">
+          {also.map((a) => (
+            <li key={a.to}>
+              <Link to={a.to} className="flex items-center gap-3 min-h-[56px] text-body text-fg-2 hover:text-fg">
+                <a.icon size={18} className="shrink-0" aria-hidden />
+                <span className="flex-1">{a.text}</span>
+                <ChevronRight size={18} className="text-fg-3" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

@@ -1,31 +1,37 @@
 import * as React from "react";
 import { NavLink, Outlet, useLocation, useNavigate, Link } from "react-router-dom";
-import { Bot, Compass, Home, Mic2, Radio, ShoppingBag, User, Users, LogOut, HelpCircle, ChevronRight } from "lucide-react";
+import { Bot, BookOpen, Compass, Handshake, Home, Mic2, Radio, ShoppingBag, Users, LogOut, HelpCircle, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toggleCypherBot } from "@/components/ui/cypher-bot-drawer";
+import { ME_AVATAR } from "@/data/images";
 
 /*
- * Information architecture
- * - 5 destinations in the phone tab bar (Hick's law, thumb reach / Fitts's law)
- * - desktop shows the same destinations plus Open Mics and Communities
- * - the current location is always highlighted (Nielsen #1) and named in the
- *   mobile top bar so users never lose their place
+ * Information architecture, built around what artists come to do:
+ * connect, perform, trade, learn.
+ * - Phone tab bar: 5 destinations (Hick's law, thumb reach / Fitts's law).
+ *   Profile lives on the avatar, top right, as in most social apps (Jakob's law).
+ * - Desktop: the same five plus Open Mics and Discover. Communities and the
+ *   rest are one tap away in the account menu.
+ * - The current location is always highlighted and named in the phone top bar.
  */
 export const NAV = [
-  { to: "/home", label: "Home", icon: Home, tab: true },
+  { to: "/home", label: "Home", short: "Home", icon: Home, tab: true },
+  { to: "/collab", label: "Collaborate", short: "Collab", icon: Handshake, tab: true },
   { to: "/cypher-rooms", label: "Cypher Rooms", short: "Rooms", icon: Radio, tab: true },
-  { to: "/open-mics", label: "Open Mics", icon: Mic2, tab: false },
-  { to: "/discover", label: "Discover", icon: Compass, tab: true },
+  { to: "/open-mics", label: "Open Mics", short: "Mics", icon: Mic2, tab: false },
   { to: "/beat-market", label: "Beat Market", short: "Beats", icon: ShoppingBag, tab: true },
-  { to: "/communities", label: "Communities", icon: Users, tab: false },
+  { to: "/learn", label: "Learn", short: "Learn", icon: BookOpen, tab: true },
+  { to: "/discover", label: "Discover", short: "Discover", icon: Compass, tab: false },
 ] as const;
 
 const TITLES: Record<string, string> = {
   "/home": "Home",
+  "/collab": "Collaborate",
   "/cypher-rooms": "Cypher Rooms",
   "/open-mics": "Open Mics",
   "/discover": "Discover",
   "/beat-market": "Beat Market",
+  "/learn": "Learn",
   "/communities": "Communities",
   "/profile": "Profile",
   "/cypherbot": "CypherBot",
@@ -81,7 +87,7 @@ function AccountMenu() {
         aria-label="Account menu"
         className="w-tap h-tap grid place-items-center rounded-pill hover:bg-raised"
       >
-        <img src="/travis-scott.jpg" alt="" className="w-8 h-8 rounded-pill object-cover" />
+        <img src={ME_AVATAR} alt="" className="w-8 h-8 rounded-pill object-cover" />
       </button>
       {open && (
         <div
@@ -93,7 +99,7 @@ function AccountMenu() {
             onClick={() => go("/profile")}
             className="w-full flex items-center gap-3 p-3 rounded-md hover:bg-raised-2 text-left"
           >
-            <img src="/travis-scott.jpg" alt="" className="w-10 h-10 rounded-pill object-cover" />
+            <img src={ME_AVATAR} alt="" className="w-10 h-10 rounded-pill object-cover" />
             <span className="flex-1 min-w-0">
               <span className="block text-body font-medium truncate">Tanishq Pandey</span>
               <span className="block text-caption text-fg-2">View profile</span>
@@ -101,9 +107,11 @@ function AccountMenu() {
             <ChevronRight size={16} className="text-fg-3" />
           </button>
           <div className="my-1 h-px bg-line" />
+          <MenuItem icon={Mic2} label="Open Mics" onClick={() => go("/open-mics")} />
+          <MenuItem icon={Compass} label="Discover" onClick={() => go("/discover")} />
           <MenuItem icon={Users} label="Communities" onClick={() => go("/communities")} />
           <MenuItem icon={Bot} label="CypherBot" onClick={() => go("/cypherbot")} />
-          <MenuItem icon={HelpCircle} label="Help and feedback" onClick={() => go("/about")} />
+          <MenuItem icon={HelpCircle} label="About CypherConnect" onClick={() => go("/about")} />
           <div className="my-1 h-px bg-line" />
           <MenuItem icon={LogOut} label="Log out" onClick={() => go("/")} />
         </div>
@@ -156,9 +164,10 @@ function TopBar() {
             >
               {({ isActive }) => (
                 <>
-                  {item.label}
+                  <span className="xl:hidden">{item.short}</span>
+                  <span className="hidden xl:inline">{item.label}</span>
                   {item.to === "/cypher-rooms" && <span className="live-dot ml-2" aria-label="live now" />}
-                  {isActive && <span className="absolute left-3 right-3 -bottom-[11px] h-0.5 bg-signal" aria-hidden />}
+                  {isActive && <span className="absolute left-3 right-3 -bottom-[11px] h-0.5 bg-live" aria-hidden />}
                 </>
               )}
             </NavLink>
@@ -182,7 +191,7 @@ function TopBar() {
 }
 
 function TabBar() {
-  const tabs = [...NAV.filter((n) => n.tab), { to: "/profile", label: "You", icon: User, tab: true }];
+  const tabs = NAV.filter((n) => n.tab);
   return (
     <nav
       aria-label="Primary"
@@ -209,7 +218,7 @@ function TabBar() {
                       <span className="live-dot absolute -top-0.5 -right-1.5" aria-hidden />
                     )}
                   </span>
-                  {"short" in t && t.short ? t.short : t.label}
+                  {t.short}
                 </>
               )}
             </NavLink>

@@ -311,7 +311,7 @@ export function CypherBotPage() {
                   <h3 className="text-body font-medium font-primary">
                     CypherBot
                   </h3>
-                  <CheckCircle2 size={14} className="text-signal" />
+                  <CheckCircle2 size={14} className="text-live" />
                   <span className="px-2 py-0.5 rounded-full bg-white/10 text-caption font-medium text-fg-2">
                     AI Studio Engine
                   </span>

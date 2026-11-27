@@ -4,6 +4,9 @@ import { ChevronLeft, Flame, Hand, LogOut, Share2, Users } from "lucide-react";
 import { Avatar, Button, EmptyState, LiveBadge, Tag } from "@/components/cc/primitives";
 import { PlayButton } from "@/components/cc/cards";
 import { useToast } from "@/components/cc/toast";
+import { usePlayer } from "@/components/cc/player";
+import { ConnectButton } from "@/components/cc/connect";
+import { findArtist } from "@/data/artists";
 import { useRooms, ME } from "@/data/roomStore";
 import { FORMAT_LABEL, turnLabel } from "@/data/rooms";
 import { cn } from "@/lib/utils";
@@ -19,6 +22,7 @@ export function RoomPage() {
   const rooms = useRooms();
   const room = rooms.find((r) => r.id === id);
   const toast = useToast();
+  const player = usePlayer();
 
   const [inQueue, setInQueue] = React.useState(false);
   const [passed, setPassed] = React.useState(false);
@@ -134,6 +138,11 @@ export function RoomPage() {
               <Avatar src={onMic.avatar} name={onMic.name} size={120} ring />
             </div>
             <p className="text-subheading font-medium mt-6">{hostOnMic ? "You" : onMic.name}</p>
+            {!hostOnMic && findArtist(onMic.id) && (
+              <div className="mt-3">
+                <ConnectButton artist={findArtist(onMic.id)!} size="sm" className="h-tap" />
+              </div>
+            )}
 
             {total ? (
               <div className="w-full max-w-sm mt-6" aria-live="off">
@@ -151,7 +160,7 @@ export function RoomPage() {
                   aria-valuenow={bar}
                   className="h-1.5 rounded-pill bg-line overflow-hidden"
                 >
-                  <div className="h-full bg-signal transition-[width] duration-500" style={{ width: `${(bar / total) * 100}%` }} />
+                  <div className="h-full bg-live transition-[width] duration-500" style={{ width: `${(bar / total) * 100}%` }} />
                 </div>
               </div>
             ) : (
@@ -178,7 +187,7 @@ export function RoomPage() {
               aria-label="React with fire"
               className="h-tap px-3 inline-flex items-center gap-2 rounded-button border border-line hover:border-line-strong text-body"
             >
-              <Flame size={18} aria-hidden className={cn(fire > 0 && "text-signal")} />
+              <Flame size={18} aria-hidden className={cn(fire > 0 && "text-live")} />
               <span className="tabular-nums">{fire}</span>
             </button>
           </div>
@@ -199,7 +208,7 @@ export function RoomPage() {
                 return (
                   <li
                     key={p.id + i}
-                    className={cn("flex items-center gap-3 p-2 -mx-2 rounded-lg", mine && "bg-signal/10")}
+                    className={cn("flex items-center gap-3 p-2 -mx-2 rounded-lg", mine && "bg-live/10")}
                   >
                     <span className="w-5 text-caption text-fg-3 tabular-nums">{i + 1}</span>
                     <Avatar src={p.avatar} name={p.name} size={32} />
@@ -212,7 +221,7 @@ export function RoomPage() {
           </section>
 
           {/* Primary action: sticky in the thumb zone on phones */}
-          <div className="fixed lg:static z-40 inset-x-0 bottom-[calc(var(--tabbar-h)+var(--safe-bottom))] lg:bottom-auto bg-void/95 lg:bg-transparent border-t border-line lg:border-0 p-3 lg:p-0 backdrop-blur-md lg:backdrop-blur-0">
+          <div className={`fixed lg:static z-40 inset-x-0 ${player.track ? "bottom-[calc(var(--tabbar-h)+var(--safe-bottom)+72px)]" : "bottom-[calc(var(--tabbar-h)+var(--safe-bottom))]"} lg:bottom-auto bg-void/95 lg:bg-transparent border-t border-line lg:border-0 p-3 lg:p-0 backdrop-blur-md lg:backdrop-blur-0`}>
             {hostOnMic ? (
               <Button
                 block
@@ -255,6 +264,8 @@ export function RoomPage() {
           </section>
         </aside>
       </div>
+      {/* room for the fixed action bar (and mini player) on phones */}
+      <div className={player.track ? "h-24 lg:hidden" : "h-6 lg:hidden"} aria-hidden />
     </div>
   );
 }

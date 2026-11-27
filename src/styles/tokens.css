@@ -79,7 +79,20 @@
   --surface-haze-card: #f5f5f5;
   --surface-whiteout: #ffffff;
 
+  /* Live accent: tape red, the record light on a cassette deck. Replaces
+     signal blue as the live/primary accent. Deep variant is for text and
+     icons on light (haze/whiteout) surfaces, where the bright one lacks
+     contrast. */
+  --color-on-air: #ff3b3b;        /* 5.9:1 on black */
+  --color-on-air-deep: #b91c1c;   /* 5.9:1 on haze */
+
+  /* Errors sit apart from the red accent: a softer coral, always paired
+     with an icon so meaning never relies on colour alone. */
+  --color-error: #ff8a7a;         /* 8.6:1 on black */
+
   /* RGB channels of the palette, so Tailwind opacity modifiers work (bg-void/90) */
+  --rgb-live: 255 59 59;
+  --rgb-live-deep: 185 28 28;
   --rgb-whiteout: 255 255 255;
   --rgb-haze: 245 245 245;
   --rgb-ink: 27 27 27;
@@ -96,9 +109,9 @@
   --text-tertiary: #7a7a7a;    /* 4.7:1 on black, AA for body text */
   --line: rgba(255, 255, 255, 0.12);
   --line-strong: rgba(255, 255, 255, 0.24);
-  --accent: var(--color-signal-blue);
+  --accent: var(--color-on-air);
   --accent-muted: var(--color-twilight-blue);
-  --focus-ring: var(--color-signal-blue);
+  --focus-ring: var(--color-on-air);
 
   /* Touch target (Fitts's law, WCAG 2.5.5) */
   --tap-min: 44px;

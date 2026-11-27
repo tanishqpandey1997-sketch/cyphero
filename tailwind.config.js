@@ -55,6 +55,10 @@ export default {
                 void: "rgb(var(--rgb-void) / <alpha-value>)",
                 twilight: "rgb(var(--rgb-twilight) / <alpha-value>)",
                 signal: "rgb(var(--rgb-signal) / <alpha-value>)",
+                live: {
+                    DEFAULT: "rgb(var(--rgb-live) / <alpha-value>)",
+                    deep: "rgb(var(--rgb-live-deep) / <alpha-value>)",
+                },
                 raised: "rgb(var(--rgb-ink) / <alpha-value>)",
                 "raised-2": "rgb(var(--rgb-raised-2) / <alpha-value>)",
                 line: "var(--line)",

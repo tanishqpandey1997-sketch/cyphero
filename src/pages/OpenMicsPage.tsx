@@ -2,10 +2,12 @@ import * as React from "react";
 import { CalendarClock, Users } from "lucide-react";
 import { PageHeader, Button, Chip, ChipRow, LiveBadge, EmptyState } from "@/components/cc/primitives";
 import { useToast } from "@/components/cc/toast";
+import { usePlayer } from "@/components/cc/player";
 import { OPEN_MICS, type OpenMic } from "@/data/catalog";
 
 export function OpenMicsPage() {
   const toast = useToast();
+  const player = usePlayer();
   const [view, setView] = React.useState<"all" | "live" | "upcoming">("all");
   const [booked, setBooked] = React.useState<Set<string>>(new Set());
   const [waitlist, setWaitlist] = React.useState<Set<string>>(new Set());
@@ -90,8 +92,20 @@ export function OpenMicsPage() {
                   </div>
                   <div className="mt-auto pt-5 flex gap-2">
                     {m.status === "live" && (
-                      <Button variant="secondary" block onClick={() => toast({ message: `Joining ${m.title}…` })}>
-                        Watch
+                      <Button
+                        variant="secondary"
+                        block
+                        onClick={() =>
+                          player.play({
+                            id: `mic-${m.id}`,
+                            title: m.title,
+                            subtitle: `Live on ${m.stage}`,
+                            cover: m.cover,
+                            src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3",
+                          })
+                        }
+                      >
+                        {player.isCurrent(`mic-${m.id}`) && player.playing ? "Listening" : "Listen live"}
                       </Button>
                     )}
                     {full ? (

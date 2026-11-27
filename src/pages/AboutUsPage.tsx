@@ -5,7 +5,7 @@ import { Logo } from "@/components/layout/AppShell";
 
 const PILLARS = [
   { title: "Vision", body: "A music scene where the circle, not the algorithm, decides who gets heard." },
-  { title: "Mission", body: "Give independent artists live stages, fair beat deals and honest feedback, in one place." },
+  { title: "Mission", body: "Help independent artists find collaborators, stages and industry know-how, in one place." },
   { title: "Culture", body: "Rooted in the cypher: take your turn, respect the rotation, lift each other up." },
 ];
 
@@ -32,8 +32,9 @@ export function AboutUsPage() {
           Built for voices that don't get heard.
         </h1>
         <p className="text-subheading text-fg-2 mt-8 max-w-2xl">
-          CypherConnect started from a simple idea: the best rap moments happen in a circle, live, with everyone taking
-          a turn. We built that circle online, then added what artists need around it.
+          Underground artists don't lack talent. They lack the right people, the right stage and someone to explain how
+          the industry works. CypherConnect brings rappers, producers, playback singers and engineers together so they
+          can find each other, collaborate, perform and grow.
         </p>
 
         <div className="mt-16 grid gap-px bg-line rounded-card overflow-hidden md:grid-cols-3">

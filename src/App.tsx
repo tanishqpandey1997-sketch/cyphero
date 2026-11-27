@@ -15,6 +15,9 @@ import { CommunitiesPage } from "@/pages/CommunitiesPage";
 import { BeatMarketPage } from "@/pages/BeatMarketPage";
 import { CypherBotPage } from "@/pages/CypherBotPage";
 import { ProfilePage } from "@/pages/ProfilePage";
+import { CollabPage } from "@/pages/CollabPage";
+import { LearnPage } from "@/pages/LearnPage";
+import { GuidePage } from "@/pages/GuidePage";
 import { Capacitor } from "@capacitor/core";
 
 // In the native app there is no marketing page: open straight into the product.
@@ -40,6 +43,9 @@ function App() {
               <Route path="/open-mics" element={<OpenMicsPage />} />
               <Route path="/communities" element={<CommunitiesPage />} />
               <Route path="/beat-market" element={<BeatMarketPage />} />
+              <Route path="/collab" element={<CollabPage />} />
+              <Route path="/learn" element={<LearnPage />} />
+              <Route path="/learn/:slug" element={<GuidePage />} />
               <Route path="/cypherbot" element={<CypherBotPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>

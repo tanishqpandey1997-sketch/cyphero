@@ -241,7 +241,7 @@ function HostRoomModal({ open, onOpenChange }: { open: boolean; onOpenChange: (o
             {TURN_OPTIONS.map((o) => (
               <label
                 key={o.id}
-                className="flex items-start gap-3 p-3 rounded-lg border border-line cursor-pointer has-[:checked]:border-signal has-[:checked]:bg-signal/10"
+                className="flex items-start gap-3 p-3 rounded-lg border border-line cursor-pointer has-[:checked]:border-live has-[:checked]:bg-live/10"
               >
                 <input
                   type="radio"
@@ -249,7 +249,7 @@ function HostRoomModal({ open, onOpenChange }: { open: boolean; onOpenChange: (o
                   value={o.id}
                   checked={turn === o.id}
                   onChange={() => setTurn(o.id)}
-                  className="mt-1 accent-[var(--color-signal-blue)] w-4 h-4"
+                  className="mt-1 accent-[var(--color-on-air)] w-4 h-4"
                 />
                 <span>
                   <span className="block text-body font-medium">{o.label}</span>

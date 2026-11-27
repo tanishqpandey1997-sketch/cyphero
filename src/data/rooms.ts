@@ -23,18 +23,18 @@ export interface CypherRoom {
   startedMinutesAgo: number;
 }
 
-const img = (id: string) => `https://images.unsplash.com/${id}?q=80&w=400&auto=format&fit=crop`;
+import { avatar, IMG } from "./images";
 
 export const PEOPLE = {
-  kidSolo: { id: "u-kidsolo", name: "Kid Solo", avatar: img("photo-1506794778202-cad84cf45f1d") },
-  nasEcho: { id: "u-nasecho", name: "Nas Echo", avatar: img("photo-1539571696357-5a69c17a67c6") },
-  queenMic: { id: "u-queenmic", name: "Queen Mic", avatar: img("photo-1517841905240-472988babdf9") },
-  dCypher: { id: "u-dcypher", name: "D-Cypher", avatar: img("photo-1500648767791-00dcc994a43e") },
-  madChef: { id: "u-madchef", name: "Mad Chef", avatar: img("photo-1500648767791-00dcc994a43e") },
-  cyberBoy: { id: "u-cyberboy", name: "Cyber Boy", avatar: img("photo-1507003211169-0a1dd7228f2d") },
-  ariaVex: { id: "u-ariavex", name: "Aria Vex", avatar: img("photo-1534528741775-53994a69daeb") },
-  soulEngineer: { id: "u-souleng", name: "Soul Engineer", avatar: img("photo-1534528741775-53994a69daeb") },
-  echoBreeze: { id: "u-echobreeze", name: "Echo Breeze", avatar: img("photo-1522075469751-3a6694fb2f61") },
+  kidSolo: { id: "u-kidsolo", name: "Kid Solo", avatar: avatar(IMG.kidSolo) },
+  nasEcho: { id: "u-nasecho", name: "Nas Echo", avatar: avatar(IMG.nasEcho) },
+  queenMic: { id: "u-queenmic", name: "Queen Mic", avatar: avatar(IMG.queenMic) },
+  dCypher: { id: "u-dcypher", name: "D-Cypher", avatar: avatar(IMG.dCypher) },
+  madChef: { id: "u-madchef", name: "Mad Chef", avatar: avatar(IMG.madChef) },
+  cyberBoy: { id: "u-cyberboy", name: "Cyber Boy", avatar: avatar(IMG.cyberBoy) },
+  ariaVex: { id: "u-ariavex", name: "Aria Vex", avatar: avatar(IMG.ariaVex) },
+  soulEngineer: { id: "u-souleng", name: "Soul Engineer", avatar: avatar(IMG.soulEngineer) },
+  echoBreeze: { id: "u-echobreeze", name: "Echo Breeze", avatar: avatar(IMG.echoBreeze) },
 };
 
 export const FORMAT_LABEL: Record<RoomFormat, string> = {

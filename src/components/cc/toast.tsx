@@ -41,7 +41,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               <span className="text-body">{t.message}</span>
               {t.action && (
                 <button
-                  className="shrink-0 h-9 px-3 rounded-button text-body font-medium text-[#1a5fd0] hover:bg-haze"
+                  className="shrink-0 h-9 px-3 rounded-button text-body font-medium text-live-deep hover:bg-haze"
                   onClick={() => {
                     t.action!.onClick();
                     setItems((xs) => xs.filter((x) => x.id !== t.id));

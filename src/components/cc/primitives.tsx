@@ -2,7 +2,7 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Link } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { AlertCircle, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /* ---------- Button ----------
@@ -16,8 +16,8 @@ export const buttonStyles = cva(
         primary: "bg-whiteout text-ink hover:bg-haze active:bg-[#e6e6e6]",
         secondary: "bg-raised text-fg border border-line hover:border-line-strong hover:bg-raised-2",
         ghost: "text-fg-2 hover:text-fg hover:bg-raised",
-        accent: "bg-signal text-void hover:brightness-110",
-        danger: "bg-transparent text-[#ff6b6b] border border-[#ff6b6b]/40 hover:bg-[#ff6b6b]/10",
+        accent: "bg-live text-void hover:brightness-110",
+        danger: "bg-transparent text-[var(--color-error)] border border-[var(--color-error)] hover:bg-raised-2",
         inverse: "bg-ink text-whiteout hover:bg-black",
       },
       size: {
@@ -58,7 +58,7 @@ export function Chip({
       type="button"
       aria-pressed={selected}
       className={cn(
-        "h-9 shrink-0 rounded-pill px-4 text-caption font-medium border transition-colors",
+        "h-11 md:h-9 shrink-0 rounded-pill px-4 text-caption font-medium border transition-colors",
         selected
           ? "bg-whiteout text-ink border-whiteout"
           : "bg-transparent text-fg-2 border-line hover:text-fg hover:border-line-strong",
@@ -103,7 +103,7 @@ export function Avatar({
       loading="lazy"
       className={cn(
         "shrink-0 rounded-pill object-cover bg-raised-2",
-        ring && "ring-2 ring-signal ring-offset-2 ring-offset-void",
+        ring && "ring-2 ring-live ring-offset-2 ring-offset-void",
         className,
       )}
       style={{ width: size, height: size }}
@@ -249,7 +249,7 @@ export const SearchField = React.forwardRef<
       ref={ref}
       type="search"
       value={value}
-      className="w-full h-tap rounded-input bg-raised border border-line pl-10 pr-10 text-body text-fg placeholder:text-fg-3 focus:border-signal focus:outline-none"
+      className="w-full h-tap rounded-input bg-raised border border-line pl-10 pr-10 text-body text-fg placeholder:text-fg-3 focus:border-whiteout focus:outline-none"
       {...props}
     />
     {onClear && value ? (
@@ -287,7 +287,8 @@ export function Field({
       </label>
       {children}
       {error ? (
-        <p role="alert" className="text-caption text-[#ff6b6b]">
+        <p role="alert" className="flex items-start gap-1.5 text-caption text-[var(--color-error)]">
+          <AlertCircle size={14} className="mt-[3px] shrink-0" aria-hidden />
           {error}
         </p>
       ) : hint ? (
@@ -298,4 +299,8 @@ export function Field({
 }
 
 export const inputStyles =
-  "w-full h-tap rounded-input bg-void border border-line px-3 text-body text-fg placeholder:text-fg-3 focus:border-signal focus:outline-none aria-[invalid=true]:border-[#ff6b6b]";
+  "w-full h-tap rounded-input bg-void border border-line px-3 text-body text-fg placeholder:text-fg-3 focus:border-whiteout focus:outline-none aria-[invalid=true]:border-[var(--color-error)]";
+
+/* Multi-line fields: same look as inputs, height set by rows */
+export const textareaStyles =
+  "w-full min-h-[96px] rounded-input bg-void border border-line px-3 py-2 text-body text-fg placeholder:text-fg-3 resize-y focus:border-whiteout focus:outline-none aria-[invalid=true]:border-[var(--color-error)]";

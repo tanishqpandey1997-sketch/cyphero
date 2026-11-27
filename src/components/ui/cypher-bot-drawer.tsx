@@ -204,7 +204,7 @@ export function CypherBotDrawer() {
                       <h4 className="text-caption font-medium font-primary text-white">
                         CypherBot
                       </h4>
-                      <CheckCircle2 size={12} className="text-signal" />
+                      <CheckCircle2 size={12} className="text-live" />
                     </div>
                     <span className="text-caption text-fg-2 font-medium block">
                       Mix & Master AI

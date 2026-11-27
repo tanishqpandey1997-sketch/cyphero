@@ -73,15 +73,15 @@ export function CommunitiesPage() {
                       aria-pressed={isLiked}
                       className="h-tap px-2 inline-flex items-center gap-2 rounded-button text-caption text-fg-2 hover:text-fg hover:bg-raised-2"
                     >
-                      <Heart size={18} aria-hidden className={cn(isLiked && "fill-signal text-signal")} />
+                      <Heart size={18} aria-hidden className={cn(isLiked && "fill-live text-live")} />
                       <span className="tabular-nums">{compact(p.likes + (isLiked ? 1 : 0))}</span>
                       <span className="sr-only">likes</span>
                     </button>
-                    <button className="h-tap px-2 inline-flex items-center gap-2 rounded-button text-caption text-fg-2 hover:text-fg hover:bg-raised-2">
+                    <span className="h-tap px-2 inline-flex items-center gap-2 text-caption text-fg-3">
                       <MessageCircle size={18} aria-hidden />
                       <span className="tabular-nums">{p.comments}</span>
                       <span className="sr-only">replies</span>
-                    </button>
+                    </span>
                   </footer>
                 </article>
               );
@@ -105,7 +105,7 @@ export function CommunitiesPage() {
                 <li key={c.id} className="flex items-center gap-3 p-2 -mx-2 rounded-lg">
                   <img src={c.cover} alt="" className="w-9 h-9 rounded-md object-cover" />
                   <span className="flex-1 text-body truncate">{c.name}</span>
-                  <Button size="sm" variant="ghost" onClick={() => toggleJoin(c.id, c.name)}>
+                  <Button size="sm" variant="ghost" className="h-tap" onClick={() => toggleJoin(c.id, c.name)}>
                     Leave
                   </Button>
                 </li>

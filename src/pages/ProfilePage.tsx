@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { Pencil, Radio, Share2 } from "lucide-react";
 import { Button, Chip, ChipRow, EmptyState, Tag } from "@/components/cc/primitives";
 import { useToast } from "@/components/cc/toast";
+import { avatar, IMG } from "@/data/images";
+import { useMeProfile, ROLE_LABEL, ROLE_PLURAL } from "@/data/artists";
+import { EditProfileModal } from "@/components/cc/edit-profile";
 
 const TABS = [
   { id: "rooms", label: "Room history" },
@@ -13,14 +16,22 @@ const TABS = [
 export function ProfilePage() {
   const toast = useToast();
   const [tab, setTab] = React.useState<(typeof TABS)[number]["id"]>("rooms");
+  const me = useMeProfile();
+  const [editOpen, setEditOpen] = React.useState(false);
 
   return (
     <div className="page-container">
       <section className="pt-6 md:pt-10 pb-8 flex flex-col sm:flex-row sm:items-end gap-6">
-        <img src="/travis-scott.jpg" alt="" className="w-28 h-28 md:w-36 md:h-36 rounded-pill object-cover" />
+        <img src={avatar(IMG.me, 400)} alt="" className="w-28 h-28 md:w-36 md:h-36 rounded-pill object-cover" />
         <div className="flex-1 min-w-0">
           <h1 className="text-heading md:text-heading-lg display-compressed">Tanishq Pandey</h1>
-          <p className="text-body text-fg-2 mt-1">@tanishq · Rapper, producer · Delhi</p>
+          <p className="text-body text-fg-2 mt-1">
+            @tanishq · {ROLE_LABEL[me.role]} · {me.city}
+          </p>
+          <p className="text-body mt-2">
+            <span className="text-fg-2">Looking for </span>
+            {me.lookingFor.map((r) => ROLE_PLURAL[r].toLowerCase()).join(" and ")}
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {["Trap", "Sufi soul", "Boom bap"].map((g) => (
               <Tag key={g}>{g}</Tag>
@@ -28,7 +39,7 @@ export function ProfilePage() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => toast({ message: "Profile editing is coming soon" })}>
+          <Button variant="secondary" onClick={() => setEditOpen(true)}>
             <Pencil size={16} aria-hidden /> Edit profile
           </Button>
           <Button
@@ -103,6 +114,7 @@ export function ProfilePage() {
           />
         )}
       </div>
+      <EditProfileModal open={editOpen} onOpenChange={setEditOpen} />
     </div>
   );
 }

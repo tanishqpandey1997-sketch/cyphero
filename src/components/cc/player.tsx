@@ -106,7 +106,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             </button>
           </div>
           <div className="h-0.5 bg-line" aria-hidden>
-            <div className="h-full bg-signal transition-[width] duration-300" style={{ width: `${progress * 100}%` }} />
+            <div className="h-full bg-live transition-[width] duration-300" style={{ width: `${progress * 100}%` }} />
           </div>
         </div>
       )}

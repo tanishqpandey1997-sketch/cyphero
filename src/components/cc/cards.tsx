@@ -44,17 +44,10 @@ export function RoomCard({ room, compact }: { room: CypherRoom; compact?: boolea
 
       {total > 0 && (
         <div className="mt-4 h-1 rounded-pill bg-line overflow-hidden" aria-hidden>
-          <div className="h-full bg-signal" style={{ width: `${(room.currentBar / total) * 100}%` }} />
+          <div className="h-full bg-live" style={{ width: `${(room.currentBar / total) * 100}%` }} />
         </div>
       )}
 
-      {!compact && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {room.tags.map((t) => (
-            <Tag key={t}>{t}</Tag>
-          ))}
-        </div>
-      )}
     </Link>
   );
 }
@@ -103,11 +96,18 @@ export function BeatRow({
   beat,
   onLicense,
   onBarter,
+  onRemove,
 }: {
   beat: Beat;
   onLicense?: () => void;
   onBarter?: () => void;
+  onRemove?: () => void;
 }) {
+  // your own listing: no buy/barter actions on it, just manage it
+  if (beat.mine) {
+    onLicense = undefined;
+    onBarter = undefined;
+  }
   return (
     <div className="flex items-center gap-4 p-3 rounded-card hover:bg-raised transition-colors">
       <div className="relative shrink-0">
@@ -118,16 +118,19 @@ export function BeatRow({
           subtitle={beat.producer}
           cover={beat.cover}
           src={beat.audioSrc}
-          size={36}
+          size={44}
           className="absolute inset-0 m-auto"
         />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-body font-medium truncate">{beat.title}</p>
+        <p className="text-body font-medium truncate">
+          {beat.title}
+          {beat.mine && <Tag className="ml-2 align-middle">Your listing</Tag>}
+        </p>
         <p className="text-caption text-fg-2 truncate">
           {beat.producer} · {beat.bpm} BPM · {beat.musicalKey}
         </p>
-        {beat.allowBarter && <p className="text-caption text-signal mt-0.5">Open to barter</p>}
+        {beat.allowBarter && <p className="text-caption text-live mt-0.5">Open to barter</p>}
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <span className="hidden sm:inline text-body font-medium tabular-nums w-20 text-right">{formatInr(beat.priceInr)}</span>
@@ -142,10 +145,20 @@ export function BeatRow({
         {onLicense && (
           <button
             onClick={onLicense}
+            aria-label={`License ${beat.title}, from ${formatInr(beat.priceInr)}`}
             className="h-tap px-4 inline-flex items-center rounded-button bg-raised-2 border border-line text-caption font-medium hover:border-line-strong"
           >
             <span className="sm:hidden">{formatInr(beat.priceInr)}</span>
             <span className="hidden sm:inline">License</span>
+          </button>
+        )}
+        {beat.mine && onRemove && (
+          <button
+            onClick={onRemove}
+            aria-label={`Remove ${beat.title} from the market`}
+            className="h-tap px-4 inline-flex items-center rounded-button text-caption text-fg-2 border border-line hover:text-fg hover:border-line-strong"
+          >
+            Remove
           </button>
         )}
       </div>

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { ME_AVATAR } from "./images";
 import { ROOMS, PEOPLE, type CypherRoom, type RoomFormat } from "./rooms";
 
 /* In-memory store so a hosted room actually appears in the list and can be
@@ -8,7 +9,7 @@ let rooms: CypherRoom[] = [...ROOMS];
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
-export const ME = { id: "u-me", name: "Tanishq Pandey", avatar: "/travis-scott.jpg" };
+export const ME = { id: "u-me", name: "Tanishq Pandey", avatar: ME_AVATAR };
 
 export function useRooms() {
   return useSyncExternalStore(

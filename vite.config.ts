@@ -10,4 +10,15 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  // Only the web app is an entry point. The ios/ and android/ folders hold
+  // copies of the built site that Capacitor syncs; scanning or watching them
+  // breaks dependency pre-bundling and causes reload loops.
+  optimizeDeps: {
+    entries: ["index.html"],
+  },
+  server: {
+    watch: {
+      ignored: ["**/ios/**", "**/android/**", "**/dist/**"],
+    },
+  },
 })
