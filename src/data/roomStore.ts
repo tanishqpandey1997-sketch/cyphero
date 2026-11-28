@@ -9,7 +9,11 @@ let rooms: CypherRoom[] = [...ROOMS];
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
-export const ME = { id: "u-me", name: "Tanishq Pandey", avatar: ME_AVATAR };
+/** The current user as rooms see them. Updated in place when someone signs in. */
+export const ME = { id: "u-me", name: "You", avatar: ME_AVATAR };
+export function setMe(name: string) {
+  ME.name = name;
+}
 
 export function useRooms() {
   return useSyncExternalStore(

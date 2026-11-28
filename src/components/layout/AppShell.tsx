@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { toggleCypherBot } from "@/components/ui/cypher-bot-drawer";
 import { ME_AVATAR } from "@/data/images";
 import { MarkerStroke } from "@/components/cc/flavor";
+import { useAuth, useDisplayName } from "@/auth/AuthProvider";
 import { haptic } from "@/lib/haptics";
 
 /*
@@ -58,6 +59,8 @@ export function Logo({ className }: { className?: string }) {
 }
 
 function AccountMenu() {
+  const { user, signOut } = useAuth();
+  const name = useDisplayName();
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -99,13 +102,13 @@ function AccountMenu() {
         >
           <button
             role="menuitem"
-            onClick={() => go("/profile")}
+            onClick={() => go(user ? "/profile" : "/sign-in")}
             className="w-full flex items-center gap-3 p-3 rounded-md hover:bg-raised-2 text-left"
           >
             <img src={ME_AVATAR} alt="" className="w-10 h-10 rounded-pill object-cover" />
             <span className="flex-1 min-w-0">
-              <span className="block text-body font-medium truncate">Tanishq Pandey</span>
-              <span className="block text-caption text-fg-2">View profile</span>
+              <span className="block text-body font-medium truncate">{user ? name || "Your profile" : "Guest"}</span>
+              <span className="block text-caption text-fg-2">{user ? "View profile" : "Sign up or sign in"}</span>
             </span>
             <ChevronRight size={16} className="text-fg-3" />
           </button>
@@ -116,7 +119,19 @@ function AccountMenu() {
           <MenuItem icon={Bot} label="CypherBot" onClick={() => go("/cypherbot")} />
           <MenuItem icon={HelpCircle} label="About CypherConnect" onClick={() => go("/about")} />
           <div className="my-1 h-px bg-line" />
-          <MenuItem icon={LogOut} label="Log out" onClick={() => go("/")} />
+          {user ? (
+            <MenuItem
+              icon={LogOut}
+              label="Sign out"
+              onClick={async () => {
+                setOpen(false);
+                await signOut();
+                navigate("/");
+              }}
+            />
+          ) : (
+            <MenuItem icon={LogOut} label="Sign in" onClick={() => go("/sign-in")} />
+          )}
         </div>
       )}
     </div>

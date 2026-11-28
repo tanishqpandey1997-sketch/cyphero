@@ -3,11 +3,13 @@ import { CalendarClock, Users } from "lucide-react";
 import { PageHeader, Button, Chip, ChipRow, LiveBadge, EmptyState } from "@/components/cc/primitives";
 import { useToast } from "@/components/cc/toast";
 import { usePlayer } from "@/components/cc/player";
+import { useRequireAccount } from "@/auth/useRequireAccount";
 import { OPEN_MICS, type OpenMic } from "@/data/catalog";
 
 export function OpenMicsPage() {
   const toast = useToast();
   const player = usePlayer();
+  const requireAccount = useRequireAccount();
   const [view, setView] = React.useState<"all" | "live" | "upcoming">("all");
   const [booked, setBooked] = React.useState<Set<string>>(new Set());
   const [waitlist, setWaitlist] = React.useState<Set<string>>(new Set());
@@ -20,6 +22,7 @@ export function OpenMicsPage() {
   };
 
   const book = (m: OpenMic) => {
+    if (!booked.has(m.id) && !requireAccount("book a slot")) return;
     setBooked((s) => toggle(s, m.id));
     const was = booked.has(m.id);
     toast({
@@ -29,6 +32,7 @@ export function OpenMicsPage() {
   };
 
   const wait = (m: OpenMic) => {
+    if (!waitlist.has(m.id) && !requireAccount("join the waitlist")) return;
     setWaitlist((s) => toggle(s, m.id));
     toast({ message: waitlist.has(m.id) ? "Removed from waitlist" : "You're on the waitlist. We'll notify you if a slot opens." });
   };

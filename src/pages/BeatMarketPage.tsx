@@ -3,6 +3,7 @@ import { Check, Plus, Upload } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { useBeats, listBeat, unlistBeat, relistBeat } from "@/data/beatStore";
 import { haptic } from "@/lib/haptics";
+import { useRequireAccount } from "@/auth/useRequireAccount";
 import {
   PageHeader,
   Button,
@@ -36,6 +37,7 @@ export function BeatMarketPage() {
   const [licenseBeat, setLicenseBeat] = React.useState<Beat | null>(null);
   const [barterBeat, setBarterBeat] = React.useState<Beat | null>(null);
   const beats = useBeats();
+  const requireAccount = useRequireAccount();
   const [params, setParams] = useSearchParams();
   const sellOpen = params.get("sell") === "1";
   const setSellOpen = (open: boolean) => {
@@ -76,7 +78,7 @@ export function BeatMarketPage() {
         title="Beat Market"
         description="License a beat, or offer the producer a trade instead: a verse, a mix, or a royalty split."
         actions={
-          <Button onClick={() => setSellOpen(true)}>
+          <Button onClick={() => requireAccount("list your beats") && setSellOpen(true)}>
             <Plus size={18} aria-hidden /> List a beat
           </Button>
         }

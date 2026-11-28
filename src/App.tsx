@@ -18,6 +18,8 @@ import { ProfilePage } from "@/pages/ProfilePage";
 import { CollabPage } from "@/pages/CollabPage";
 import { LearnPage } from "@/pages/LearnPage";
 import { GuidePage } from "@/pages/GuidePage";
+import { WelcomePage } from "@/pages/WelcomePage";
+import { AuthProvider } from "@/auth/AuthProvider";
 import { Capacitor } from "@capacitor/core";
 
 // In the native app there is no marketing page: open straight into the product.
@@ -27,10 +29,12 @@ function App() {
   return (
     <BrowserRouter>
       <ToastProvider>
+        <AuthProvider>
         <PlayerProvider>
           <Routes>
             <Route path="/" element={isNative ? <Navigate to="/sign-in" replace /> : <LandingPage />} />
             <Route path="/sign-in" element={<AuthPage />} />
+            <Route path="/welcome" element={<WelcomePage />} />
             <Route path="/about" element={<AboutUsPage />} />
 
             <Route element={<AppShell />}>
@@ -54,6 +58,7 @@ function App() {
           </Routes>
           <CypherBotDrawer />
         </PlayerProvider>
+        </AuthProvider>
       </ToastProvider>
     </BrowserRouter>
   );

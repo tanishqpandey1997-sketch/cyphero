@@ -4,10 +4,12 @@ import { Modal } from "@/components/cc/modal";
 import { useToast } from "@/components/cc/toast";
 import { CITIES, ROLE_LABEL, ROLE_PLURAL, setMeProfile, useMeProfile, type City, type MeProfile, type Role } from "@/data/artists";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/auth/AuthProvider";
 
 /** Three questions, all pre-filled: what you do, where, and who you need. */
 export function EditProfileModal({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const current = useMeProfile();
+  const { profile, saveProfile } = useAuth();
   const toast = useToast();
   const [draft, setDraft] = React.useState<MeProfile>(current);
   const [error, setError] = React.useState<string>();
@@ -34,7 +36,20 @@ export function EditProfileModal({ open, onOpenChange }: { open: boolean; onOpen
     const before = current;
     setMeProfile(draft);
     onOpenChange(false);
-    toast({ message: "Profile updated. Matches refreshed.", action: { label: "Undo", onClick: () => setMeProfile(before) } });
+    const persist = (p: MeProfile) => {
+      if (profile) void saveProfile({ ...profile, ...p }).catch(() => toast({ message: "Couldn't save to your account. Check your connection." }));
+    };
+    persist(draft);
+    toast({
+      message: "Profile updated. Matches refreshed.",
+      action: {
+        label: "Undo",
+        onClick: () => {
+          setMeProfile(before);
+          persist(before);
+        },
+      },
+    });
   };
 
   return (

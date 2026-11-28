@@ -8,6 +8,7 @@ import { useToast } from "@/components/cc/toast";
 import { usePlayer } from "@/components/cc/player";
 import { Tape, MarkerNote, BarMeter, Eq } from "@/components/cc/flavor";
 import { haptic } from "@/lib/haptics";
+import { useRequireAccount } from "@/auth/useRequireAccount";
 import { ConnectButton } from "@/components/cc/connect";
 import { findArtist } from "@/data/artists";
 import { useRooms, ME } from "@/data/roomStore";
@@ -26,6 +27,7 @@ export function RoomPage() {
   const room = rooms.find((r) => r.id === id);
   const toast = useToast();
   const player = usePlayer();
+  const requireAccount = useRequireAccount();
 
   const [inQueue, setInQueue] = React.useState(false);
   const [passed, setPassed] = React.useState(false);
@@ -76,6 +78,7 @@ export function RoomPage() {
     total && room.secondsPerTurn ? Math.max(0, Math.round(((total - bar) / total) * room.secondsPerTurn)) : null;
 
   const toggleQueue = () => {
+    if (!inQueue && !requireAccount("take the mic")) return;
     haptic.thump();
     if (inQueue) {
       setInQueue(false);

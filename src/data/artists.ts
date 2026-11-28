@@ -118,7 +118,15 @@ export const ARTISTS: Artist[] = [
 
 export const findArtist = (id: string) => ARTISTS.find((a) => a.id === id);
 
-/* ---------- Connection requests (in-memory, swap for backend) ---------- */
+/* ---------- Connection requests ----------
+ * Kept in memory for instant UI, mirrored to Firestore when signed in via a
+ * sync hook the auth provider installs (keeps this file free of Firebase). */
+
+export type RequestDetails = { intent: string; message: string };
+type RequestSync = { save: (id: string, d: RequestDetails) => void; remove: (id: string) => void };
+let requestSync: RequestSync | null = null;
+export const setRequestSync = (s: RequestSync | null) => (requestSync = s);
+const lastDetails = new Map<string, RequestDetails>();
 
 let requested = new Set<string>();
 const listeners = new Set<() => void>();
@@ -134,15 +142,25 @@ export function useConnections() {
   );
 }
 
-export function sendRequest(id: string) {
+export function sendRequest(id: string, details?: RequestDetails) {
+  if (details) lastDetails.set(id, details);
   requested = new Set(requested).add(id);
   emit();
+  const d = details ?? lastDetails.get(id);
+  if (d) requestSync?.save(id, d);
 }
 
 export function cancelRequest(id: string) {
   const n = new Set(requested);
   n.delete(id);
   requested = n;
+  emit();
+  requestSync?.remove(id);
+}
+
+/** Replace the whole set, e.g. with the signed-in user's saved requests. */
+export function replaceRequests(ids: string[]) {
+  requested = new Set(ids);
   emit();
 }
 

@@ -11,6 +11,7 @@ import {
   type Artist,
 } from "@/data/artists";
 import { cn } from "@/lib/utils";
+import { useRequireAccount } from "@/auth/useRequireAccount";
 import { haptic } from "@/lib/haptics";
 
 const INTENTS = [
@@ -36,6 +37,7 @@ export function ConnectButton({
   const sent = useConnections().has(artist.id);
   const [open, setOpen] = React.useState(false);
   const toast = useToast();
+  const requireAccount = useRequireAccount();
 
   if (sent) {
     return (
@@ -60,7 +62,7 @@ export function ConnectButton({
 
   return (
     <>
-      <Button size={size} block={block} className={className} onClick={() => setOpen(true)} aria-label={`Connect with ${artist.name}`}>
+      <Button size={size} block={block} className={className} onClick={() => requireAccount("connect with artists") && setOpen(true)} aria-label={`Connect with ${artist.name}`}>
         <UserPlus size={16} aria-hidden /> Connect
       </Button>
       <ConnectModal artist={artist} open={open} onOpenChange={setOpen} />
@@ -96,7 +98,7 @@ function ConnectModal({
       setError("Say a bit more about what you have in mind (at least 20 characters).");
       return;
     }
-    sendRequest(artist.id);
+    sendRequest(artist.id, { intent, message: message.trim() });
     haptic.success();
     onOpenChange(false);
     toast({

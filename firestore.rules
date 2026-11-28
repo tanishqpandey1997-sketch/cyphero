@@ -1,0 +1,53 @@
+rules_version = '2';
+
+// CypherConnect security rules.
+// Everything is closed by default; each collection opens only what the app needs.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    function validRole(r) {
+      return r in ['rapper', 'producer', 'playback', 'vocalist', 'engineer', 'host'];
+    }
+    function validCity(c) {
+      return c in ['Mumbai', 'Delhi', 'Bengaluru', 'Pune', 'Kolkata', 'Hyderabad'];
+    }
+    function validProfile(d) {
+      return d.keys().hasOnly(['name', 'handle', 'role', 'city', 'lookingFor', 'createdAt', 'updatedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.handle is string && d.handle.size() <= 30
+        && validRole(d.role)
+        && validCity(d.city)
+        && d.lookingFor is list && d.lookingFor.size() > 0 && d.lookingFor.size() <= 6;
+    }
+
+    // Public artist profile: any signed-in user can read (for matching),
+    // only the owner can write, and only well-formed fields.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isOwner(uid) && validProfile(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // Private per-user data (learn progress). Owner only.
+    match /private/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // Connect requests. Document id is "<fromUid>_<toArtistId>".
+    // The sender creates, reads and withdraws their own requests.
+    match /connections/{id} {
+      allow read: if signedIn() && resource.data.from == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.from == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to
+        && request.resource.data.keys().hasOnly(['from', 'to', 'intent', 'message', 'createdAt'])
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 20
+        && request.resource.data.message.size() <= 2000;
+      allow delete: if signedIn() && resource.data.from == request.auth.uid;
+    }
+  }
+}

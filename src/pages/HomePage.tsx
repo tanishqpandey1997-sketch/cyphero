@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ChevronRight, Plus } from "lucide-react";
 import { CollabIcon, PadsIcon, RhymeBookIcon, SprayCanIcon, StageMicIcon } from "@/components/cc/icons";
 import { SectionHeader } from "@/components/cc/primitives";
+import { useDisplayName } from "@/auth/AuthProvider";
 import { MarkerNote } from "@/components/cc/flavor";
 import { RoomCard } from "@/components/cc/cards";
 import { ArtistCard } from "@/components/cc/artist-card";
@@ -22,6 +23,7 @@ import { GUIDES, TOPIC_LABEL, useReadGuides } from "@/data/guides";
  * detail lives on its own tab instead of competing for attention here.
  */
 export function HomePage() {
+  const name = useDisplayName();
   const me = useMeProfile();
   const rooms = useRooms();
   const beats = useBeats();
@@ -43,7 +45,10 @@ export function HomePage() {
   return (
     <div className="page-container">
       <header className="pt-6 md:pt-10 pb-6">
-        <p className="text-body text-fg-2">{greeting}, Tanishq</p>
+        <p className="text-body text-fg-2">
+          {greeting}
+          {name ? `, ${name.split(" ")[0]}` : ""}
+        </p>
         <h1 className="text-heading md:text-heading-lg display-compressed mt-1">Your scene today</h1>
         <p className="text-body text-fg-2 mt-2">
           {needMe} artists need a {ROLE_LABEL[me.role].toLowerCase()}. {rooms.length} rooms are live.

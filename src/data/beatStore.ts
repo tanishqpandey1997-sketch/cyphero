@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { BEATS, type Beat, type BeatGenre } from "./catalog";
 import { ME_AVATAR, cover, IMG } from "./images";
+import { ME } from "./roomStore";
 
 /* In-memory beat listings, so a beat the user lists shows up in the market
    immediately. Swap for the real backend later; components only use the hooks. */
@@ -35,8 +36,8 @@ export function listBeat(input: NewBeatInput): Beat {
   const beat: Beat = {
     id: `mine-${Date.now().toString(36)}`,
     title: input.title,
-    producer: "Tanishq Pandey",
-    producerHandle: "@tanishq",
+    producer: ME.name,
+    producerHandle: "@you",
     producerAvatar: ME_AVATAR,
     bpm: input.bpm,
     musicalKey: input.musicalKey,

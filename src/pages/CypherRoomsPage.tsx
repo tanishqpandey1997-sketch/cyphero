@@ -17,6 +17,8 @@ import { Modal } from "@/components/cc/modal";
 import { useToast } from "@/components/cc/toast";
 import { useRooms, createRoom, removeRoom } from "@/data/roomStore";
 import { FORMAT_LABEL, TOP_SPITTERS, type RoomFormat } from "@/data/rooms";
+import { useRequireAccount } from "@/auth/useRequireAccount";
+import { useAuth } from "@/auth/AuthProvider";
 
 const FILTERS: { id: "all" | RoomFormat; label: string }[] = [
   { id: "all", label: "All" },
@@ -31,6 +33,12 @@ export function CypherRoomsPage() {
   const [filter, setFilter] = React.useState<(typeof FILTERS)[number]["id"]>("all");
   const [q, setQ] = React.useState("");
   const hostOpen = params.get("host") === "1";
+  const requireAccount = useRequireAccount();
+  const { ready, user, profile, profileLoaded } = useAuth();
+  React.useEffect(() => {
+    if (hostOpen && ready && (!user || profileLoaded) && !(user && profile)) requireAccount("host a room");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hostOpen, ready, user, profile, profileLoaded]);
   const setHostOpen = (open: boolean) => {
     const next = new URLSearchParams(params);
     if (open) next.set("host", "1");
@@ -51,7 +59,7 @@ export function CypherRoomsPage() {
         title="Cypher Rooms"
         description="Live circles with a shared beat and a turn queue. Listen in for free, request the mic when you're ready."
         actions={
-          <Button onClick={() => setHostOpen(true)}>
+          <Button onClick={() => requireAccount("host a room") && setHostOpen(true)}>
             <Plus size={18} aria-hidden /> Host a room
           </Button>
         }
@@ -96,7 +104,7 @@ export function CypherRoomsPage() {
                   >
                     Clear filters
                   </Button>
-                  <Button onClick={() => setHostOpen(true)}>Host a room</Button>
+                  <Button onClick={() => requireAccount("host a room") && setHostOpen(true)}>Host a room</Button>
                 </div>
               }
             />

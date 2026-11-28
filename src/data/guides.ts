@@ -244,6 +244,21 @@ export function useReadGuides() {
   );
 }
 
+type ReadSync = (slugs: string[]) => void;
+let readSync: ReadSync | null = null;
+export const setReadSync = (s: ReadSync | null) => (readSync = s);
+
+/** Merge progress saved to the account with progress made in this browser. */
+export function mergeRead(slugs: string[]) {
+  read = new Set([...read, ...slugs]);
+  try {
+    localStorage.setItem(KEY, JSON.stringify([...read]));
+  } catch {
+    /* storage unavailable */
+  }
+  listeners.forEach((l) => l());
+}
+
 export function setGuideRead(slug: string, isRead: boolean) {
   const n = new Set(read);
   if (isRead) n.add(slug);
@@ -255,4 +270,5 @@ export function setGuideRead(slug: string, isRead: boolean) {
     /* storage unavailable: progress lasts for this visit only */
   }
   listeners.forEach((l) => l());
+  readSync?.([...n]);
 }
